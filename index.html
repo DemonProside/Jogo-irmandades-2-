@@ -1,18 +1,161 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Caminhos da Resistência</title>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Caminhos da Resistência — Multiplayer</title>
 <style>
-:root{--bg:#171d2b;--panel:#242e42;--gold:#f4c66a;--cream:#fff4dd;--muted:#b8c4d8;--green:#62c6a4;--red:#ef9a82}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#35415a,var(--bg) 65%);color:var(--cream);font-family:system-ui,-apple-system,Segoe UI,sans-serif}header{text-align:center;padding:26px 15px 12px}h1{font-size:clamp(1.5rem,4vw,2.6rem);margin:0;color:var(--gold)}header p{color:var(--muted);max-width:700px;margin:8px auto}.wrap{max-width:1100px;margin:auto;padding:15px;display:grid;grid-template-columns:1.5fr 1fr;gap:16px}.panel{background:var(--panel);border:1px solid #46536b;border-radius:18px;padding:16px;box-shadow:0 10px 30px #0003}.board{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}.tile{min-height:90px;border-radius:12px;background:#34445b;border:1px solid #586a83;padding:8px 5px;text-align:center;position:relative;font-size:.76rem;display:flex;flex-direction:column;justify-content:center;gap:4px}.tile:nth-child(3n){background:#3d4d5f}.tile.start{background:#436d5e}.tile.finish{background:#715b38}.num{font-size:.7rem;color:var(--gold);font-weight:800}.pawns{font-size:1.2rem;letter-spacing:1px;min-height:22px}.players{display:grid;gap:8px}.player{padding:10px;border-radius:12px;background:#303b50;border-left:4px solid var(--color)}.player strong{display:flex;justify-content:space-between;gap:8px}.score{color:var(--gold)}button{background:var(--gold);color:#1c2432;border:0;border-radius:12px;padding:12px 16px;font-weight:800;cursor:pointer;font-size:1rem}button:disabled{opacity:.45;cursor:not-allowed}.controls{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:12px}.small{font-size:.85rem;color:var(--muted)}#message{margin-top:12px;min-height:100px;background:#192235;border-radius:12px;padding:13px;line-height:1.5}.card{border:1px solid #7e6d50;background:#3a3a43;padding:13px;border-radius:14px;margin-top:10px}.card h3{color:var(--gold);margin:0 0 7px}.rules li{margin:8px 0}.setup{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.setup select{padding:10px;border-radius:10px;background:#192235;color:var(--cream);border:1px solid #64748b}.footer{max-width:1100px;margin:auto;padding:0 15px 25px;color:var(--muted);font-size:.8rem}@media(max-width:780px){.wrap{grid-template-columns:1fr}.tile{min-height:75px;font-size:.7rem}.board{gap:5px}}
-</style></head><body>
-<header><h1>🏛️ Caminhos da Resistência</h1><p>Um jogo de tabuleiro sobre as irmandades religiosas e suas formas de organização, solidariedade e resistência no Brasil Colonial.</p></header>
-<div class="wrap"><section class="panel"><h2>🗺️ Tabuleiro</h2><div class="board" id="board"></div><div class="controls"><button id="roll" onclick="playTurn()">🎲 Jogar o dado</button><span id="turn" class="small"></span></div><div id="message" aria-live="polite">Prepare os jogadores e clique em “Jogar o dado” para começar.</div></section>
-<aside class="panel"><h2>👥 Jogadores</h2><div class="setup"><label for="count">Quantidade:</label><select id="count" onchange="setup()"><option value="2">2 jogadores</option><option value="3">3 jogadores</option><option value="4">4 jogadores</option></select></div><div class="players" id="players" style="margin-top:12px"></div><div class="card"><h3>🏆 Objetivo</h3>Reúna <b>10 pontos de comunidade</b> para fortalecer a irmandade. Ao atingir 10 pontos, vence o jogador, celebrando a união, o cuidado e a preservação cultural.</div><div class="card rules"><h3>📜 Como jogar</h3><ol><li>Escolham de 2 a 4 jogadores.</li><li>Todos começam na casa 1.</li><li>Em cada turno, role o dado e avance.</li><li>Leia e cumpra a casa em que parar: desafio, evento ou conquista.</li><li>Ganha quem alcançar 10 pontos de comunidade.</li></ol><p class="small">As cartas são situações educativas inspiradas em contextos históricos; não representam episódios específicos garantidos.</p></div></aside></div>
-<div class="footer">Conteúdo histórico: irmandades e confrarias eram associações religiosas que também podiam organizar apoio mútuo, festas, enterros, auxílio a membros e preservação de práticas culturais. As experiências variavam conforme local, época e grupo social.</div>
-<script>
-const spaces=[['Início','START'],['Organização comunitária','GAIN'],['Celebração religiosa','GAIN'],['Desafio: união','CHALLENGE'],['Apoio mútuo','GAIN'],['Memória cultural','GAIN'],['Obstáculo colonial','EVENT'],['Rede de solidariedade','GAIN'],['Festa e tradição','GAIN'],['Desafio: negociação','CHALLENGE'],['Construção de laços','GAIN'],['Preservar saberes','GAIN'],['Conflito e resistência','EVENT'],['Apoio aos membros','GAIN'],['Ritual e identidade','GAIN'],['Desafio: comunidade','CHALLENGE'],['Compartilhar recursos','GAIN'],['Memória ancestral','GAIN'],['Pressão e limites','EVENT'],['União comunitária','GAIN'],['Tradições vivas','GAIN'],['Desafio: escolhas','CHALLENGE'],['Ação coletiva','GAIN'],['Celebração final','FINISH']];
-const colors=['#e7a85a','#67c8a5','#8bb8e7','#c59ae8'];const emojis=['🟠','🔵','🟢','🟣'];let players=[],cur=0,gameover=false;
-const events=[{t:'Organização e apoio',d:'A irmandade organiza ajuda entre seus membros. Ganhe 2 pontos de comunidade.',p:2},{t:'Festa religiosa',d:'Uma celebração fortalece os vínculos e a identidade coletiva. Ganhe 1 ponto.',p:1},{t:'Desafio histórico',d:'Responda: cite uma forma de apoio que uma irmandade podia oferecer. Se conseguir, ganhe 2 pontos; caso contrário, ganhe 1.',p:1},{t:'Preservação cultural',d:'Tradições, práticas e símbolos ajudam a manter a identidade do grupo. Ganhe 2 pontos.',p:2},{t:'Obstáculo',d:'As comunidades enfrentavam limites e desigualdades. Reorganizar-se também era uma forma de resistência. Ganhe 1 ponto por perseverança.',p:1},{t:'Solidariedade',d:'Compartilhe apoio e recursos com a comunidade. Ganhe 2 pontos.',p:2},{t:'Desafio de reflexão',d:'Como uma associação comunitária poderia fortalecer seus integrantes? Pense numa resposta e ganhe 2 pontos.',p:2}];
-function setup(){let n=+document.getElementById('count').value;players=Array.from({length:n},(_,i)=>({name:'Jogador '+(i+1),pos:0,score:0,color:colors[i],emoji:emojis[i]}));cur=0;gameover=false;document.getElementById('message').textContent='Todos começam juntos. Boa jornada!';render()}
-function render(){let board=document.getElementById('board');board.innerHTML='';spaces.forEach((s,i)=>{let el=document.createElement('div');el.className='tile '+(i===0?'start':'')+(i===23?' finish':'');let tokens=players.filter(p=>p.pos===i).map(p=>p.emoji).join('');el.innerHTML=`<div class="num">${i+1}</div><div>${s[0]}</div><div class="pawns">${tokens}</div>`;board.appendChild(el)});let pp=document.getElementById('players');pp.innerHTML=players.map((p,i)=>`<div class="player" style="--color:${p.color}"><strong><span>${p.emoji} ${p.name}</span><span class="score">${p.score} pts</span></strong><div class="small">Casa ${p.pos+1} de ${spaces.length}</div></div>`).join('');document.getElementById('turn').textContent=gameover?'Jogo encerrado':`Vez de ${players[cur].name}`;document.getElementById('roll').disabled=gameover}
-function playTurn(){if(gameover)return;let p=players[cur],die=Math.floor(Math.random()*6)+1;p.pos=Math.min(p.pos+die,spaces.length-1);let s=spaces[p.pos],msg=`🎲 ${p.name} tirou ${die} e avançou para a casa ${p.pos+1}: ${s[0]}. `;if(s[1]==='GAIN'){p.score+=1;msg+='Ganhe 1 ponto de comunidade!';}else if(s[1]==='CHALLENGE'||s[1]==='EVENT'){let e=events[Math.floor(Math.random()*events.length)];p.score+=e.p;msg+=`<br><b>${e.t}:</b> ${e.d}<br><b>+${e.p} ponto(s)</b>`;}else if(s[1]==='FINISH'){p.score+=2;msg+='Chegou à celebração final! +2 pontos.';}if(p.score>=10){gameover=true;msg+=`<br>🏆 ${p.name} venceu! A união comunitária alcançou seu objetivo.`;}document.getElementById('message').innerHTML=msg;if(!gameover)cur=(cur+1)%players.length;render()}
-setup();
-</script></body></html>
+:root{--ink:#352416;--paper:#f2e4c5;--panel:#fff6e4;--red:#873a2b;--gold:#c99a45;--green:#456b50;--muted:#79684e}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);font-family:Georgia,serif;background:linear-gradient(135deg,#e5d2aa,#f5ebd5 55%,#dfc99e);min-height:100vh}
+header{background:#493321;color:#fff0d0;text-align:center;padding:20px 12px;border-bottom:5px solid var(--gold)}h1{margin:0;color:#f2cd7d;font-size:clamp(1.5rem,5vw,2.3rem)}header p{margin:7px auto 0;max-width:700px}
+main{max-width:1000px;margin:auto;padding:14px}.panel{background:var(--panel);border:2px solid #a8844d;border-radius:15px;padding:15px;margin:12px 0;box-shadow:0 5px 14px #4a321b20}
+h2{margin:0 0 12px}label{font-weight:bold}input{display:block;width:100%;padding:12px;margin:6px 0 12px;border:1px solid #a98b5e;border-radius:9px;background:#fffdf7;font-size:1rem}
+button{border:0;border-radius:9px;padding:12px 15px;margin:4px 3px 4px 0;background:var(--red);color:white;font-size:1rem;font-weight:bold;cursor:pointer}button.alt{background:var(--green)}button:disabled{opacity:.45;cursor:not-allowed}.hidden{display:none!important}
+.actions{display:flex;flex-wrap:wrap;gap:5px}.notice{padding:10px;background:#f2e7ce;border-radius:9px;margin-top:10px;white-space:pre-wrap;line-height:1.4}.muted{color:var(--muted);font-size:.9rem}
+.board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:12px 0}.tile{min-height:76px;padding:5px;border:2px solid #987643;border-radius:9px;background:#e8d2a6;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-size:.75rem;gap:3px}.tile:nth-child(3n){background:#d9c18e}.tile.start{background:#b9c9a9}.tile.finish{background:#c9b0ce}.num{font-size:.68rem;color:#765a31}.tokens{font-size:1.1rem;min-height:22px}.player{padding:9px;border-bottom:1px solid #d9c49c}.player.active{background:#f0dfb8;border-radius:8px;font-weight:bold}.topline{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.code{font-size:1.3rem;letter-spacing:3px;font-weight:bold;color:var(--red)}
+@media(max-width:520px){.tile{min-height:65px;font-size:.66rem;padding:3px}.board{gap:3px}}
+</style>
+</head>
+<body>
+<header><h1>🏛️ Caminhos da Resistência</h1><p>Um jogo sobre irmandades, solidariedade, cultura e resistência no Brasil Colonial</p></header>
+<main>
+<section class="panel" id="lobby">
+<h2>🎮 Entrar em uma partida</h2>
+<label for="playerName">Seu nome</label><input id="playerName" maxlength="18" placeholder="Ex.: Ana">
+<div class="actions"><button id="createBtn">＋ Criar sala</button></div>
+<hr>
+<label for="roomCodeInput">Código da sala</label><input id="roomCodeInput" maxlength="6" placeholder="Digite o código" autocapitalize="characters">
+<button class="alt" id="joinBtn">Entrar na sala</button>
+<div class="notice" id="lobbyMsg" aria-live="polite">Conectando ao jogo...</div>
+</section>
+<section class="panel hidden" id="game">
+<div class="topline"><div><b>Código da sala</b><div class="code" id="roomCode"></div></div><button class="alt" id="copyBtn">Copiar código</button></div>
+<h2>👥 Jogadores</h2><div id="playerList"></div>
+<div class="topline"><h2>🗺️ Tabuleiro</h2><span class="muted" id="turnLabel"></span></div>
+<div class="board" id="board"></div>
+<div class="actions"><button id="startBtn" class="alt">Iniciar partida</button><button id="rollBtn">🎲 Lançar dado</button></div>
+<div class="notice" id="gameMsg" aria-live="polite">Aguardando jogadores.</div>
+<button id="leaveBtn" class="alt">Voltar ao início</button>
+</section>
+<section class="panel"><b>📜 Objetivo:</b> conquistar 10 pontos de comunidade. As situações do jogo são educativas e inspiradas em funções históricas que diferentes irmandades podiam exercer; as experiências variavam conforme época, local e grupo social.</section>
+<p class="muted">Versão experimental multiplayer. Para publicar para outras pessoas, configure regras de segurança adequadas no Firebase antes de abrir o acesso.</p>
+</main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInAnonymously,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getDatabase,ref,get,set,update,onValue,runTransaction} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const firebaseConfig={
+ apiKey:"AIzaSyBUzidfFYcXr0cD3wza2NwaW04dSD4Ey14",
+ authDomain:"caminhos-da-resistencia-49ba0.firebaseapp.com",
+ databaseURL:"https://caminhos-da-resistencia-49ba0-default-rtdb.firebaseio.com",
+ projectId:"caminhos-da-resistencia-49ba0",
+ storageBucket:"caminhos-da-resistencia-49ba0.firebasestorage.app",
+ messagingSenderId:"695018408642",
+ appId:"1:695018408642:web:f1809438fe2f6108e8c95b"
+};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app);
+const $=id=>document.getElementById(id);
+const spaces=["Início","Organização","Celebração","Desafio: união","Apoio mútuo","Memória cultural","Obstáculo colonial","Solidariedade","Festa e tradição","Desafio: negociação","Construção de laços","Preservar saberes","Conflito e resistência","Apoio aos membros","Ritual e identidade","Desafio: comunidade","Compartilhar recursos","Memória ancestral","Pressão e limites","União comunitária","Tradições vivas","Desafio: escolhas","Ação coletiva","Celebração final"];
+const cards=[
+ {title:"Apoio mútuo",text:"A irmandade organiza ajuda entre seus membros. Ganhe 2 pontos.",points:2},
+ {title:"Festa religiosa",text:"Uma celebração fortalece vínculos e identidade coletiva. Ganhe 1 ponto.",points:1},
+ {title:"Desafio histórico",text:"Cite uma forma de apoio que uma irmandade podia oferecer. Reflita e ganhe 2 pontos.",points:2},
+ {title:"Preservação cultural",text:"Tradições e símbolos ajudam a manter a identidade do grupo. Ganhe 2 pontos.",points:2},
+ {title:"Obstáculo",text:"As comunidades enfrentavam limites e desigualdades. Ganhe 1 ponto pela perseverança.",points:1},
+ {title:"Solidariedade",text:"Compartilhar apoio fortalece a comunidade. Ganhe 2 pontos.",points:2}
+];
+const emojis=["🟠","🔵","🟢","🟣"];
+let uid=null,currentRoom=null,roomState=null,unsubscribe=null,authReady=false;
+const msg=(id,s)=>$(id).textContent=s;
+function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function makeCode(){return Math.random().toString(36).slice(2,8).toUpperCase()}
+function playerName(){return ($("playerName").value.trim()||"Jogador").slice(0,18)}
+function roomRef(){return ref(db,"rooms/"+currentRoom)}
+function showGame(){ $("lobby").classList.add("hidden");$("game").classList.remove("hidden"); }
+function render(){
+ if(!roomState)return;
+ const players=roomState.players||{},order=roomState.order||[],turn=roomState.turn||0,activeId=order[turn];
+ $("roomCode").textContent=currentRoom;
+ $("playerList").innerHTML=order.map((id,i)=>{const p=players[id]||{};return `<div class="player ${i===turn&&roomState.started?"active":""}">${emojis[i]} <b>${safe(p.name)}</b> — Casa ${Number(p.position||0)+1} — ⭐ ${Number(p.score||0)} ${id===uid?"(você)":""}</div>`}).join("");
+ $("turnLabel").textContent=roomState.started?(players[activeId]?.name?`Vez de ${players[activeId].name}`:"Partida em andamento"):"Aguardando início";
+ $("board").innerHTML=spaces.map((s,i)=>{const pawns=order.map((id,n)=>(Number(players[id]?.position||0)===i)?emojis[n]:"").join("");return `<div class="tile ${i===0?"start":""} ${i===23?"finish":""}"><span class="num">${i+1}</span><b>${safe(s)}</b><span class="tokens">${pawns}</span></div>`}).join("");
+ const host=roomState.host===uid;
+ $("startBtn").classList.toggle("hidden",!host||roomState.started);
+ $("startBtn").disabled=order.length<2;
+ $("rollBtn").disabled=!roomState.started||roomState.finished||activeId!==uid;
+ msg("gameMsg",roomState.lastMessage||(roomState.started?"Sua vez? Confira o indicador de turno.":"Compartilhe o código com 1 a 3 pessoas. O anfitrião inicia com pelo menos 2 jogadores."));
+}
+async function watchRoom(code){
+ currentRoom=code;showGame();if(unsubscribe)unsubscribe();
+ unsubscribe=onValue(ref(db,"rooms/"+code),snap=>{
+  if(!snap.exists()){msg("gameMsg","Esta sala não existe mais.");return}
+  roomState=snap.val();render();
+ },err=>msg("gameMsg","Falha ao ler sala: "+err.message));
+}
+async function createRoom(){
+ if(!authReady){msg("lobbyMsg","Aguarde a conexão com o Firebase.");return}
+ const code=makeCode(),name=playerName();
+ try{
+  const initial={host:uid,createdAt:Date.now(),started:false,finished:false,turn:0,order:[uid],players:{[uid]:{name,position:0,score:0}},lastMessage:"Sala criada! Envie o código para os outros jogadores."};
+  await set(ref(db,"rooms/"+code),initial);await watchRoom(code);
+ }catch(e){msg("lobbyMsg","Não foi possível criar a sala: "+e.message)}
+}
+async function joinRoom(){
+ if(!authReady){msg("lobbyMsg","Aguarde a conexão com o Firebase.");return}
+ const code=$("roomCodeInput").value.trim().toUpperCase(),name=playerName();
+ if(!/^[A-Z0-9]{6}$/.test(code)){msg("lobbyMsg","Digite um código de 6 caracteres.");return}
+ try{
+  const rr=ref(db,"rooms/"+code),snap=await get(rr);
+  if(!snap.exists()){msg("lobbyMsg","Sala não encontrada. Confira o código.");return}
+  const result=await runTransaction(rr,room=>{
+   if(!room||room.started)return;
+   room.players=room.players||{};room.order=room.order||[];
+   if(!room.players[uid]){
+    if(room.order.length>=4)return;
+    room.players[uid]={name,position:0,score:0};room.order.push(uid);
+   }
+   return room;
+  });
+  if(!result.committed){msg("lobbyMsg","A partida já começou ou a sala está cheia.");return}
+  await watchRoom(code);
+ }catch(e){msg("lobbyMsg","Não foi possível entrar: "+e.message)}
+}
+$("createBtn").onclick=createRoom;$("joinBtn").onclick=joinRoom;
+$("copyBtn").onclick=async()=>{try{await navigator.clipboard.writeText(currentRoom);msg("gameMsg","Código copiado: "+currentRoom)}catch{msg("gameMsg","Anote o código: "+currentRoom)}};
+$("startBtn").onclick=async()=>{
+ if(!roomState||roomState.host!==uid||roomState.order.length<2)return;
+ try{await update(roomRef(),{started:true,lastMessage:"A partida começou! Boa jornada."})}catch(e){msg("gameMsg","Erro ao iniciar: "+e.message)}
+};
+$("rollBtn").onclick=async()=>{
+ if(!roomState||!roomState.started||roomState.finished||roomState.order[roomState.turn]!==uid)return;
+ const rr=roomRef();
+ try{
+  const result=await runTransaction(rr,room=>{
+   if(!room||!room.started||room.finished||room.order[room.turn]!==uid)return;
+   const die=Math.floor(Math.random()*6)+1,p=room.players[uid];
+   const old=Number(p.position||0),pos=Math.min(23,old+die);
+   let text=`${p.name} tirou ${die} e foi para a casa ${pos+1}: ${spaces[pos]}. `;
+   p.position=pos;
+   if(pos===23){p.score=Number(p.score||0)+2;room.finished=true;room.lastMessage=text+"🏆 Chegou à celebração final!";}
+   else if(pos>0){
+    const card=cards[Math.floor(Math.random()*cards.length)];
+    p.score=Number(p.score||0)+card.points;
+    room.lastMessage=text+card.title+": "+card.text;
+    if(p.score>=10){room.finished=true;room.lastMessage+=" 🏆 "+p.name+" venceu com 10 pontos de comunidade!"}
+   }else room.lastMessage=text;
+   room.lastRoll={player:uid,value:die,at:Date.now()};
+   if(!room.finished)room.turn=(room.turn+1)%room.order.length;
+   return room;
+  });
+  if(!result.committed)msg("gameMsg","Não foi possível realizar a jogada. Confira se ainda é sua vez.");
+ }catch(e){msg("gameMsg","Erro ao jogar: "+e.message)}
+};
+$("leaveBtn").onclick=()=>{if(unsubscribe)unsubscribe();unsubscribe=null;currentRoom=null;roomState=null;$("game").classList.add("hidden");$("lobby").classList.remove("hidden");msg("lobbyMsg","Você saiu da visualização da sala. A sala continua salva.");};
+onAuthStateChanged(auth,user=>{
+ if(user){uid=user.uid;authReady=true;msg("lobbyMsg","Conectado. Crie uma sala ou digite um código para entrar.")}
+ else signInAnonymously(auth).catch(e=>msg("lobbyMsg","Falha na autenticação anônima: "+e.message));
+});
+</script>
+</body>
+</html>
