@@ -14,7 +14,7 @@
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,signInAnonymously,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {getDatabase,ref,get,set,update,runTransaction,onValue,off} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
-const firebaseConfig={apiKey:"AIzaSyDUMMY_REPLACE_IF_NEEDED",authDomain:"caminhos-da-resistencia-49ba0.firebaseapp.com",databaseURL:"https://caminhos-da-resistencia-49ba0-default-rtdb.firebaseio.com",projectId:"caminhos-da-resistencia-49ba0",storageBucket:"caminhos-da-resistencia-49ba0.appspot.com",messagingSenderId:"000000000000",appId:"1:000000000000:web:0000000000000000000000"};
+const firebaseConfig={apiKey:"AIzaSyBUzidfFYcXr0cD3wza2NwaW04dSD4Ey14",authDomain:"caminhos-da-resistencia-49ba0.firebaseapp.com",databaseURL:"https://caminhos-da-resistencia-49ba0-default-rtdb.firebaseio.com",projectId:"caminhos-da-resistencia-49ba0",storageBucket:"caminhos-da-resistencia-49ba0.appspot.com",messagingSenderId:"000000000000",appId:"1:000000000000:web:0000000000000000000000"};
 // If your original Firebase configuration differs, replace the config above with your project's exact values.
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app);let uid=null,authReady=false,roomCode=null,roomState=null,unsubscribe=null;
 const $=id=>document.getElementById(id),emojis=['🔴','🔵','🟢','🟣'];
